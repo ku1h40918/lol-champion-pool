@@ -3,7 +3,7 @@ package com.example.lolchampionpool.auth;
 import com.example.lolchampionpool.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import com.example.lolchampionpool.dto.User;
 import java.nio.charset.StandardCharsets;
 
 @Service
@@ -24,5 +24,15 @@ public class AuthenticationService {
         }
 
         userRepository.insertUser(username.trim(), passwordEncoder.encode(password));
+    }
+    public boolean authenticate(String username, String password) {
+        if (username == null || username.isBlank()
+                || password == null || password.isBlank()
+                || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            return false;
+        }
+
+        User user = userRepository.findByUsername(username.trim());
+        return user != null && passwordEncoder.matches(password, user.getPassword());
     }
 }

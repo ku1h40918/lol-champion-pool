@@ -31,5 +31,17 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/login")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void login(@RequestBody LoginRequest request) {
+        if (!authenticationService.authenticate(request.username(), request.password())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "ユーザー名またはパスワードが違います");
+        }
+    }
+
+    public record LoginRequest(String username, String password) {}
+
     public record RegisterRequest(String username, String password) {}
 }
+
