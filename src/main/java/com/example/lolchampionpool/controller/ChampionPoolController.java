@@ -37,6 +37,18 @@ public class ChampionPoolController {
         return championPoolService.registerChampion(principal.getName(), request.name());
     }
 
+    @PutMapping("/{championId}")
+    public Champion updateChampion(Principal principal, @PathVariable("championId") long championId,
+                                   @RequestBody ChampionRequest request) {
+        return championPoolService.updateChampion(principal.getName(), championId, request.name());
+    }
+
+    @DeleteMapping("/{championId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteChampion(Principal principal, @PathVariable("championId") long championId) {
+        championPoolService.deleteChampion(principal.getName(), championId);
+    }
+
     @GetMapping("/{championId}/rune-sets")
     public List<RuneSet> runeSets(Principal principal, @PathVariable("championId") long championId) {
         return championPoolService.findRuneSets(principal.getName(), championId);

@@ -32,6 +32,25 @@ public interface ChampionPoolMapper {
     @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)
     Champion insertChampion(@Param("username") String username, @Param("name") String name);
 
+    @Select(value = """
+            UPDATE champions c
+            SET name = #{name}
+            FROM users u
+            WHERE c.champion_id = #{championId} AND c.user_id = u.user_id AND u.username = #{username}
+            RETURNING c.champion_id, c.name, c.created_at
+            """, affectData = true)
+    @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)
+    Champion updateChampion(@Param("username") String username,
+                            @Param("championId") long championId,
+                            @Param("name") String name);
+
+    @Delete("""
+            DELETE FROM champions c
+            USING users u
+            WHERE c.champion_id = #{championId} AND c.user_id = u.user_id AND u.username = #{username}
+            """)
+    int deleteChampion(@Param("username") String username, @Param("championId") long championId);
+
     @Select("""
             SELECT EXISTS (
                 SELECT 1

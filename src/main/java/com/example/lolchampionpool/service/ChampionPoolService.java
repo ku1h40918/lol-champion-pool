@@ -3,6 +3,7 @@ package com.example.lolchampionpool.service;
 import com.example.lolchampionpool.dto.Champion;
 import com.example.lolchampionpool.dto.RuneSet;
 import com.example.lolchampionpool.mapper.ChampionPoolMapper;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,29 @@ public class ChampionPoolService {
             return champion;
         } catch (DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "このチャンピオンは登録済みです", e);
+        }
+    }
+
+    public Champion updateChampion(String username, long championId, String name) {
+        String championName = requiredText(name, "チャンピオン名");
+        try {
+            Champion champion = mapper.updateChampion(username, championId, championName);
+            if (champion == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "チャンピオンが見つかりません");
+            }
+            return champion;
+        } catch (DuplicateKeyException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "このチャンピオンは登録済みです", e);
+        }
+    }
+
+    public void deleteChampion(String username, long championId) {
+        try {
+            if (mapper.deleteChampion(username, championId) == 0) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "チャンピオンが見つかりません");
+            }
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "先にルーンセットを削除してください", e);
         }
     }
 
